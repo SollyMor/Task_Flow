@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "next dev --webpack",
     "build": "prisma generate && next build",
-    "vercel-build": "prisma generate --schema=prisma/schema.postgres.prisma && next build",
+    "vercel-build": "prisma generate --schema=prisma/schema.postgres.prisma && prisma migrate deploy --schema=prisma/schema.postgres.prisma && next build",
     "start": "next start",
     "lint": "eslint",
     "postinstall": "node scripts/prisma-generate.mjs",
