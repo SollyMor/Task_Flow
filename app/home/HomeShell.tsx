@@ -17,8 +17,12 @@ import { useWorkspace } from "./useWorkspace";
 import { canEditTask } from "@/lib/access-rules";
 import { smallButtonClassName } from "@/lib/ui";
 import { formatDateTitle, getWeekdayIndex, toDateKey } from "@/lib/tasks";
+import DayCoachPanel from "./DayCoachPanel";
+import GoalSupportPanel from "./GoalSupportPanel";
+import GoalsPanel from "./GoalsPanel";
+import { PLANS_UI_ENABLED } from "@/lib/features";
 
-export type HomeView = "day" | "week" | "month" | "tasks" | "plans";
+export type HomeView = "day" | "week" | "month" | "tasks" | "goals" | "plans";
 
 type HomeShellProps = {
   nick: string;
@@ -30,7 +34,8 @@ const NAV: Array<{ id: HomeView; label: string }> = [
   { id: "week", label: "Неделя" },
   { id: "month", label: "Месяц" },
   { id: "tasks", label: "Задания" },
-  { id: "plans", label: "Планы" },
+  { id: "goals", label: "Цели" },
+  ...(PLANS_UI_ENABLED ? ([{ id: "plans" as const, label: "Планы" }] as const) : []),
 ];
 
 function defaultDeadlineValue(dateKey: string) {
@@ -40,7 +45,7 @@ function defaultDeadlineValue(dateKey: string) {
 export default function HomeShell({ nick, userId }: HomeShellProps) {
   const [view, setView] = useState<HomeView>("day");
   const { state, selectWorkspace, replaceTask, reload } = useWorkspace({
-    enabled: view === "plans",
+    enabled: PLANS_UI_ENABLED && view === "plans",
   });
   const [selectedDateKey, setSelectedDateKey] = useState(() => toDateKey());
   const [scheduleEditorOpen, setScheduleEditorOpen] = useState(false);
@@ -127,7 +132,9 @@ export default function HomeShell({ nick, userId }: HomeShellProps) {
 
         {view === "tasks" ? <AllTasksPanel /> : null}
 
-        {view === "plans" ? (
+        {view === "goals" ? <GoalsPanel /> : null}
+
+        {PLANS_UI_ENABLED && view === "plans" ? (
           <div className="flex h-full w-full min-w-0 max-w-full flex-row overflow-hidden pt-10">
             <div className="flex h-full w-[30.5%] shrink-0 flex-col overflow-hidden border-r-3 border-[#F8F6E7]">
               <WorkspacePanel
@@ -187,14 +194,25 @@ export default function HomeShell({ nick, userId }: HomeShellProps) {
         ) : null}
       </div>
 
-      <div className="absolute inset-y-0 right-0 z-20 flex w-[18%] max-w-[18%] flex-col items-stretch overflow-hidden p-1 pt-0">
-        <div className="flex h-full w-full min-w-0 flex-col items-end">
+      <div className="absolute inset-y-0 right-0 z-20 flex h-full w-[18%] max-w-[18%] flex-col items-stretch overflow-hidden p-1 pt-0">
+        <div className="flex w-full min-w-0 shrink-0 flex-col items-end">
           <ClockPanel nick={nick} />
           <CalendarPanel
             selectedDateKey={selectedDateKey}
             onSelectDate={openDay}
           />
         </div>
+        {view === "day" ? (
+          <div className="flex min-h-0 w-full flex-1 flex-col px-0.5 pt-2 pb-2">
+            <DayCoachPanel dateKey={selectedDateKey} />
+          </div>
+        ) : view === "goals" ? (
+          <div className="flex min-h-0 w-full flex-1 flex-col px-0.5 pt-2 pb-2">
+            <GoalSupportPanel />
+          </div>
+        ) : (
+          <div className="min-h-0 flex-1" aria-hidden />
+        )}
       </div>
 
       <ScheduleEditor
@@ -204,7 +222,7 @@ export default function HomeShell({ nick, userId }: HomeShellProps) {
         onChanged={() => setScheduleTick((value) => value + 1)}
       />
 
-      {view === "plans" && taskFormOpen ? (
+      {PLANS_UI_ENABLED && view === "plans" && taskFormOpen ? (
         <TaskFormModal
           projects={
             activeProjectId
@@ -223,7 +241,7 @@ export default function HomeShell({ nick, userId }: HomeShellProps) {
         />
       ) : null}
 
-      {view === "plans" && openTask ? (
+      {PLANS_UI_ENABLED && view === "plans" && openTask ? (
         <TaskDetailModal
           task={openTask}
           members={state.members}

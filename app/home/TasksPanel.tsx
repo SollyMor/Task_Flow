@@ -9,6 +9,7 @@ import {
   getTasksForDay,
   toDateKey,
 } from "@/lib/tasks";
+import { notifyTasksChanged } from "@/lib/client-events";
 import { getTheme, TASK_THEMES } from "@/lib/themes";
 import { PriorityBars } from "./PriorityBars";
 
@@ -163,6 +164,7 @@ export default function TasksPanel({ dateKey, dateTitle }: TasksPanelProps) {
 
       setModalOpen(false);
       resetForm();
+      notifyTasksChanged();
     } catch {
       setError("Не удалось сохранить");
     } finally {
@@ -181,12 +183,14 @@ export default function TasksPanel({ dateKey, dateTitle }: TasksPanelProps) {
     setTasks((prev) =>
       prev.map((item) => (item.id === data.task.id ? data.task : item)),
     );
+    notifyTasksChanged();
   }
 
   async function handleDelete(id: string) {
     const response = await fetch(`/api/tasks/${id}`, { method: "DELETE" });
     if (!response.ok) return;
     setTasks((prev) => prev.filter((task) => task.id !== id));
+    notifyTasksChanged();
     if (editingId === id) {
       setModalOpen(false);
       setEditingId(null);

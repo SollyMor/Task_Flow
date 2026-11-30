@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
+import { recomputeGoalsForTask } from "@/lib/goal-progress";
 import { prisma } from "@/lib/prisma";
 import { parseDateKey } from "@/lib/tasks";
 import { TASK_THEMES } from "@/lib/themes";
@@ -101,9 +102,12 @@ export async function PATCH(request: Request, { params }: Params) {
       data.endDate = range.endDate;
     }
 
-    const task = await prisma.task.update({
-      where: { id },
-      data,
+    const task = await prisma.$transaction(async (tx) => {
+      const updated = await tx.task.update({ where: { id }, data });
+      if (data.completed !== undefined) {
+        await recomputeGoalsForTask(tx, id);
+      }
+      return updated;
     });
 
     return NextResponse.json({ task });

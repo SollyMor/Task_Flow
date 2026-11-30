@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -16,6 +16,7 @@ model User {
   scheduleItems ScheduleItem[]
   dayMeetings   DayMeeting[]
   tasks         Task[]
+  goals         Goal[]
 
   ownedWorkspaces    Workspace[]  @relation("WorkspaceOwner")
   memberships        Membership[]
@@ -67,8 +68,39 @@ model Task {
   createdAt   DateTime @default(now())
   userId      String
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goalLinks   GoalTask[]
 
   @@index([userId, startDate])
+}
+
+/** Личная цель пользователя (раздел «Цели») */
+model Goal {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  description String   @default("")
+  targetDate  String   @default("")
+  progress    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  links GoalTask[]
+
+  @@index([userId, createdAt])
+}
+
+model GoalTask {
+  goalId    String
+  taskId    String
+  sortKey   Int      @default(0)
+  createdAt DateTime @default(now())
+
+  goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@id([goalId, taskId])
+  @@index([taskId])
 }
 
 model Workspace {

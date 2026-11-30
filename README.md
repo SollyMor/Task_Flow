@@ -1,22 +1,29 @@
 # KZR / Task Flow
 
-Next.js-приложение с авторизацией, расписанием и задачами (Prisma + PostgreSQL).
+Next.js-приложение с авторизацией, расписанием и задачами (Prisma).
 
 ## Локальный запуск
 
-1. Скопируй `.env.example` → `.env` и заполни `DATABASE_URL` (PostgreSQL) и `AUTH_SECRET`.
-2. Установи зависимости и примени миграции:
+Локально используется **SQLite** (файл `prisma/dev.db`) — Docker и Postgres не нужны.
+
+1. Скопируй `.env.example` → `.env` (или оставь готовый `.env`).
+2. Установи зависимости, создай таблицы и (по желанию) демо-пользователя:
 
 ```bash
 npm install
-npx prisma migrate deploy
+npm run db:push
+npm run db:seed
 npm run dev
 ```
 
 Открой [http://localhost:3000](http://localhost:3000).
 
-## Деплой на Vercel
+Демо после seed: `demo@taskflow.app` / `TaskFlow123`
 
-Пошаговая инструкция: [DEPLOY.md](./DEPLOY.md).
+Раздел **Цели**: личные цели с привязкой задач из расписания; прогресс считается автоматически. **Получить поддержку** — справа на вкладке «Цели» (Ollama). Старый раздел «Планы» скрыт (`NEXT_PUBLIC_PLANS_ENABLED=true` чтобы вернуть).
 
-Кратко: нужна Postgres-база (Neon / Vercel Postgres), в Vercel задай `DATABASE_URL` и `AUTH_SECRET`, подключи GitHub-репозиторий и задеплой.
+## Деплой в интернет (публичный сайт)
+
+Пошагово: **[DEPLOY.md](./DEPLOY.md)** — Vercel + Neon. Удобнее **GitHub** (`SollyMor/Task_Flow`) → Import в Vercel; можно и **без Git** (`npx vercel` из корня репозитория).
+
+Кратко: PostgreSQL вместо SQLite, `DATABASE_URL` + `AUTH_SECRET` в настройках Vercel, сборка `npm run vercel-build`.

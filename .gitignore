@@ -35,7 +35,7 @@ yarn-error.log*
 .env.*
 !.env.example
 
-# local sqlite leftovers (project uses PostgreSQL)
+# local SQLite database
 *.db
 *.db-journal
 
@@ -47,4 +47,6 @@ yarn-error.log*
 next-env.d.ts
 
 /app/generated/prisma
-.env*
+
+# отчёт и Word-шаблоны (не коммитить)
+*.docx

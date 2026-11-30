@@ -10,7 +10,7 @@ export default function Home() {
       <div className="relative z-20 flex h-full flex-col items-start justify-center select-none">
         <div className="ml-25">
           <h1 className="font-bold text-[#F8F6E7] font-amatic text-5xl">
-            КЗР
+            TaskFlow
           </h1>
           <h2 className="text-2xl text-[#F8F6E7] font-zen">
             Планируй. Учись. Работай. Добивайся успеха

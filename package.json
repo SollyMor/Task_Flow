@@ -1,18 +1,19 @@
 {
-  "name": "tmp-app",
+  "name": "task-flow",
   "version": "0.1.0",
   "private": true,
   "engines": {
     "node": ">=20.9.0"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build": "prisma generate && next build",
-    "vercel-build": "prisma generate && prisma migrate deploy && next build",
+    "vercel-build": "prisma generate --schema=prisma/schema.postgres.prisma && next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "prisma generate",
-    "db:migrate": "prisma migrate deploy",
+    "postinstall": "node scripts/prisma-generate.mjs",
+    "db:push": "prisma db push",
+    "db:migrate": "prisma migrate deploy --schema=prisma/schema.postgres.prisma",
     "db:seed": "tsx prisma/seed.ts"
   },
   "prisma": {
