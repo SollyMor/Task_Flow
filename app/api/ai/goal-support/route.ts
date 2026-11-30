@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { pickFallbackSupport } from "@/lib/day-coach";
+import { pickFallbackNextStep, pickFallbackSupport } from "@/lib/day-coach";
 import {
   buildGoalSupportPrompt,
   formatUpcomingTasks,
@@ -69,7 +69,7 @@ export async function POST() {
       : pickFallbackSupport(),
     nextStep: nextOpen
       ? `Можно взяться за «${nextOpen.title}» — срок ${nextOpen.endDate}.`
-      : null,
+      : pickFallbackNextStep(),
     source: "fallback",
   });
 }

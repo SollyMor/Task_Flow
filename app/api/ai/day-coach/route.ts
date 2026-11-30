@@ -5,6 +5,7 @@ import {
   buildFullCoachPrompt,
   buildSupportOnlyPrompt,
   parseCoachJson,
+  pickFallbackAdvice,
   pickFallbackSupport,
 } from "@/lib/day-coach";
 import { ollamaChat } from "@/lib/ollama";
@@ -87,9 +88,7 @@ export async function POST(request: Request) {
 
   return NextResponse.json({
     support: pickFallbackSupport(),
-    advice: ctx.personalized
-      ? "Разбей крупные задачи на куски по 25 минут — так легче не выгореть."
-      : null,
+    advice: ctx.personalized ? pickFallbackAdvice() : null,
     personalized: ctx.personalized,
     source: "fallback",
   });
