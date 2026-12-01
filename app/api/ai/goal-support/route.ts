@@ -7,7 +7,7 @@ import {
 } from "@/lib/goal-support";
 import { serializeGoal } from "@/lib/goals";
 import { getSession } from "@/lib/auth";
-import { ollamaChat } from "@/lib/ollama";
+import { canUseOllama, ollamaChat } from "@/lib/ollama";
 import { prisma } from "@/lib/prisma";
 import { toDateKey } from "@/lib/tasks";
 
@@ -41,21 +41,22 @@ export async function POST() {
     content: "Отвечай строго JSON на русском.",
   };
 
-  try {
-    const raw = await ollamaChat([
-      system,
-      { role: "user", content: buildGoalSupportPrompt(payload) },
-    ]);
-    const parsed = parseGoalSupportJson(raw);
-    if (parsed) {
-      return NextResponse.json({
-        support: parsed.support,
-        nextStep: parsed.nextStep || null,
-        source: "ollama",
-      });
+  if (canUseOllama()) {
+    try {
+      const raw = await ollamaChat([
+        system,
+        { role: "user", content: buildGoalSupportPrompt(payload) },
+      ]);
+      const parsed = parseGoalSupportJson(raw);
+      if (parsed) {
+        return NextResponse.json({
+          support: parsed.support,
+          nextStep: parsed.nextStep || null,
+        });
+      }
+    } catch (error) {
+      console.error("[goal-support] coach model", error);
     }
-  } catch (error) {
-    console.error("[goal-support] ollama", error);
   }
 
   const doneInGoals = goals
@@ -70,6 +71,5 @@ export async function POST() {
     nextStep: nextOpen
       ? `Можно взяться за «${nextOpen.title}» — срок ${nextOpen.endDate}.`
       : pickFallbackNextStep(),
-    source: "fallback",
   });
 }

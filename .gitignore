@@ -42,6 +42,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local docx tooling (не в репозиторий)
+.docx-edit/
+docs/Task_Flow_user_guide.docx
+scripts/generate-user-guide-docx.mjs
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

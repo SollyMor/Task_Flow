@@ -1,10 +1,16 @@
-export function getOllamaConfig() {
-  const baseUrl = (
-    process.env.OLLAMA_BASE_URL ??
-    "http://gpu-n-storage-server.netbird.selfhosted:11434"
-  ).replace(/\/$/, "");
+export function getOllamaConfig(): { baseUrl: string; model: string } | null {
+  const raw =
+    process.env.OLLAMA_BASE_URL?.trim() ||
+    (process.env.VERCEL ? "" : "http://gpu-n-storage-server.netbird.selfhosted:11434");
+  if (!raw) return null;
+  const baseUrl = raw.replace(/\/$/, "");
   const model = process.env.OLLAMA_MODEL ?? "llama3.2";
   return { baseUrl, model };
+}
+
+/** Вызов локальной/заданной модели; на проде без OLLAMA_BASE_URL — null. */
+export function canUseOllama() {
+  return getOllamaConfig() !== null;
 }
 
 type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
@@ -13,7 +19,9 @@ export async function ollamaChat(
   messages: ChatMessage[],
   options?: { timeoutMs?: number },
 ) {
-  const { baseUrl, model } = getOllamaConfig();
+  const config = getOllamaConfig();
+  if (!config) throw new Error("Модель не настроена");
+  const { baseUrl, model } = config;
   const controller = new AbortController();
   const timeoutMs =
     options?.timeoutMs ??

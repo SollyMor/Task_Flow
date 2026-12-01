@@ -8,7 +8,7 @@ import {
   pickFallbackAdvice,
   pickFallbackSupport,
 } from "@/lib/day-coach";
-import { ollamaChat } from "@/lib/ollama";
+import { canUseOllama, ollamaChat } from "@/lib/ollama";
 import { prisma } from "@/lib/prisma";
 import { parseDateKey } from "@/lib/tasks";
 
@@ -52,44 +52,43 @@ export async function POST(request: Request) {
       "Ты отвечаешь строго в формате JSON на русском языке. Без пояснений вне JSON.",
   };
 
-  try {
-    if (ctx.personalized) {
-      const raw = await ollamaChat([
-        system,
-        { role: "user", content: buildFullCoachPrompt(ctx) },
-      ]);
-      const parsed = parseCoachJson(raw);
-      if (parsed) {
-        return NextResponse.json({
-          support: parsed.support,
-          advice: parsed.advice || null,
-          personalized: true,
-          source: "ollama",
-        });
+  if (canUseOllama()) {
+    try {
+      if (ctx.personalized) {
+        const raw = await ollamaChat([
+          system,
+          { role: "user", content: buildFullCoachPrompt(ctx) },
+        ]);
+        const parsed = parseCoachJson(raw);
+        if (parsed) {
+          return NextResponse.json({
+            support: parsed.support,
+            advice: parsed.advice || null,
+            personalized: true,
+          });
+        }
+      } else {
+        const raw = await ollamaChat([
+          system,
+          { role: "user", content: buildSupportOnlyPrompt(ctx) },
+        ]);
+        const parsed = parseCoachJson(raw);
+        if (parsed) {
+          return NextResponse.json({
+            support: parsed.support,
+            advice: null,
+            personalized: false,
+          });
+        }
       }
-    } else {
-      const raw = await ollamaChat([
-        system,
-        { role: "user", content: buildSupportOnlyPrompt(ctx) },
-      ]);
-      const parsed = parseCoachJson(raw);
-      if (parsed) {
-        return NextResponse.json({
-          support: parsed.support,
-          advice: null,
-          personalized: false,
-          source: "ollama",
-        });
-      }
+    } catch (error) {
+      console.error("[day-coach] coach model", error);
     }
-  } catch (error) {
-    console.error("[day-coach] ollama error", error);
   }
 
   return NextResponse.json({
     support: pickFallbackSupport(),
     advice: ctx.personalized ? pickFallbackAdvice() : null,
     personalized: ctx.personalized,
-    source: "fallback",
   });
 }

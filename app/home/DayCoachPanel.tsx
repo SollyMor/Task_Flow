@@ -7,7 +7,6 @@ type CoachResponse = {
   support: string;
   advice: string | null;
   personalized: boolean;
-  source?: string;
 };
 
 type DayCoachPanelProps = {
@@ -55,19 +54,12 @@ export default function DayCoachPanel({ dateKey }: DayCoachPanelProps) {
           support: String(json.support ?? ""),
           advice: json.advice ? String(json.advice) : null,
           personalized: Boolean(json.personalized),
-          source: json.source,
         });
-        if (json.source === "fallback") {
-          setError(
-            "Ollama недоступна (NetBird/VPN). Показан запасной текст — ответ всё равно ниже.",
-          );
-        } else {
-          setError("");
-        }
+        setError("");
       } catch (err) {
         if (controller.signal.aborted) return;
         if (requestId.current !== id) return;
-        setError("Сеть или Ollama недоступны");
+        setError("Не удалось загрузить. Обнови страницу.");
         setData(null);
       } finally {
         if (requestId.current === id) setLoading(false);

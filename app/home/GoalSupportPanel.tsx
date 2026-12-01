@@ -24,15 +24,9 @@ export default function GoalSupportPanel() {
       }
       setSupport(String(json.support ?? ""));
       setNextStep(json.nextStep ? String(json.nextStep) : null);
-      if (json.source === "fallback") {
-        setError(
-          "Ollama недоступна (NetBird/VPN). Показан запасной текст — ответ всё равно ниже.",
-        );
-      } else {
-        setError("");
-      }
+      setError("");
     } catch {
-      setError("Сеть или Ollama недоступны");
+      setError("Не удалось получить поддержку. Попробуй ещё раз.");
     } finally {
       setLoading(false);
     }
