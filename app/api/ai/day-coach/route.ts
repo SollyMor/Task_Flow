@@ -8,7 +8,7 @@ import {
   pickFallbackAdvice,
   pickFallbackSupport,
 } from "@/lib/day-coach";
-import { canUseOllama, ollamaChat } from "@/lib/ollama";
+import { canUseCoachModel, coachChat } from "@/lib/coach-chat";
 import { prisma } from "@/lib/prisma";
 import { parseDateKey } from "@/lib/tasks";
 
@@ -52,10 +52,10 @@ export async function POST(request: Request) {
       "Ты отвечаешь строго в формате JSON на русском языке. Без пояснений вне JSON.",
   };
 
-  if (canUseOllama()) {
+  if (canUseCoachModel()) {
     try {
       if (ctx.personalized) {
-        const raw = await ollamaChat([
+        const raw = await coachChat([
           system,
           { role: "user", content: buildFullCoachPrompt(ctx) },
         ]);
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
           });
         }
       } else {
-        const raw = await ollamaChat([
+        const raw = await coachChat([
           system,
           { role: "user", content: buildSupportOnlyPrompt(ctx) },
         ]);

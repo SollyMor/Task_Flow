@@ -7,7 +7,7 @@ import {
 } from "@/lib/goal-support";
 import { serializeGoal } from "@/lib/goals";
 import { getSession } from "@/lib/auth";
-import { canUseOllama, ollamaChat } from "@/lib/ollama";
+import { canUseCoachModel, coachChat } from "@/lib/coach-chat";
 import { prisma } from "@/lib/prisma";
 import { toDateKey } from "@/lib/tasks";
 
@@ -41,9 +41,9 @@ export async function POST() {
     content: "Отвечай строго JSON на русском.",
   };
 
-  if (canUseOllama()) {
+  if (canUseCoachModel()) {
     try {
-      const raw = await ollamaChat([
+      const raw = await coachChat([
         system,
         { role: "user", content: buildGoalSupportPrompt(payload) },
       ]);

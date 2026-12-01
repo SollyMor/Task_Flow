@@ -38,8 +38,9 @@ npx prisma migrate deploy --schema=prisma/schema.postgres.prisma
 | `DATABASE_URL` | строка PostgreSQL из Neon |
 | `AUTH_SECRET` | случайный секрет |
 | `MAIL_TRANSPORT` | `console` (письма в лог Vercel) |
-| `OLLAMA_BASE_URL` | по желанию (см. ниже) |
-| `OLLAMA_MODEL` | например `llama3.2` |
+| `GROQ_API_KEY` | ключ с [console.groq.com](https://console.groq.com) — ИИ-поддержка на проде |
+| `GROQ_MODEL` | по желанию: `llama-3.1-8b-instant` (default) |
+| `OLLAMA_BASE_URL` | только если не используете Groq |
 
 ### 4. Деплой из папки `tmp-app`
 
@@ -72,9 +73,11 @@ npx vercel --prod
 
 ## ИИ-поддержка на Vercel
 
-Без переменной `OLLAMA_BASE_URL` сервер отвечает **набором персональных фраз** по твоим целям и задачам (мгновенно, без внешнего API).
+1. Зарегистрируйся на [Groq Cloud](https://console.groq.com) (бесплатно, без карты).
+2. **API Keys** → Create → скопируй ключ.
+3. Vercel → **GROQ_API_KEY** (Secret), Production + Preview → **Redeploy**.
 
-Для ответов живой модели на проде: `OLLAMA_BASE_URL` с **публичным HTTPS** (Ollama или совместимый endpoint) и при необходимости `OLLAMA_MODEL`.
+Модель по умолчанию: `llama-3.1-8b-instant` (щедрый free tier на Groq). Локально без `GROQ_API_KEY` используется Ollama по `OLLAMA_BASE_URL`.
 
 ---
 
